@@ -15,6 +15,7 @@ Design goals:
 """
 
 from __future__ import annotations
+
 from collections import defaultdict
 from typing import TYPE_CHECKING
 
@@ -63,7 +64,7 @@ def _fmt_attrs(attrs: dict, indent: str = "  ", max_attrs: int = 0) -> str:
     return "\n".join(lines)
 
 
-def _time_range(doc: "ProvDocument") -> tuple[str, str]:
+def _time_range(doc: ProvDocument) -> tuple[str, str]:
     """Find earliest start and latest end time across all activity nodes."""
     starts, ends = [], []
     for n in doc.nodes.values():
@@ -79,14 +80,14 @@ def _time_range(doc: "ProvDocument") -> tuple[str, str]:
     return (min(starts) if starts else ""), (max(ends) if ends else "")
 
 
-def _relation_counts(doc: "ProvDocument") -> dict[str, int]:
+def _relation_counts(doc: ProvDocument) -> dict[str, int]:
     counts: dict[str, int] = defaultdict(int)
     for e in doc.edges:
         counts[e["relation"]] += 1
     return dict(counts)
 
 
-def _node_relations_text(node_id: str, doc: "ProvDocument") -> tuple[str, str]:
+def _node_relations_text(node_id: str, doc: ProvDocument) -> tuple[str, str]:
     """Return (incoming_text, outgoing_text) summarising a node's immediate edges."""
     # outgoing: source = this node, following edges to their targets
     out_by_rel: dict[str, list[str]] = defaultdict(list)
@@ -117,7 +118,7 @@ def _node_relations_text(node_id: str, doc: "ProvDocument") -> tuple[str, str]:
 # Public API
 # ─────────────────────────────────────────────────────────────────────────────
 
-def chunk_document(doc: "ProvDocument") -> list[dict]:
+def chunk_document(doc: ProvDocument) -> list[dict]:
     """Return all chunks for *doc*."""
     chunks: list[dict] = []
 
@@ -134,10 +135,10 @@ def chunk_document(doc: "ProvDocument") -> list[dict]:
     summary_lines = [
         "[DOCUMENT SUMMARY]",
         f"File: {doc.name or '(unnamed)'}",
-        f"Total nodes: {len(doc.nodes)} "
+        (f"Total nodes: {len(doc.nodes)} "
         f"({by_kind.get('entity',0)} entities, "
         f"{by_kind.get('activity',0)} activities, "
-        f"{by_kind.get('agent',0)} agents)",
+        f"{by_kind.get('agent',0)} agents)"),
         f"Total relations: {len(doc.edges)}",
     ]
     if rel_counts:

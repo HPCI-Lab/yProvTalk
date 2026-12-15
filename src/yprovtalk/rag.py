@@ -5,16 +5,18 @@ No tool calling.  Single LLM call with retrieved context injected into prompt.
 """
 
 from __future__ import annotations
+
 import hashlib
 import json
 import os
-import requests
 from typing import Any
 
-from .loader import ProvDocument
+import requests
+
 from .chunker import chunk_document
-from .embedder import embed_chunks, embed_query, OLLAMA_HOST
-from .retriever import retrieve, precompute_bm25
+from .embedder import OLLAMA_HOST, embed_chunks, embed_query
+from .loader import ProvDocument
+from .retriever import precompute_bm25, retrieve
 
 LLM_MODEL  = os.environ.get("LLM_MODEL",  "llama3.2")
 LLM_TIMEOUT = int(os.environ.get("LLM_TIMEOUT", "120"))

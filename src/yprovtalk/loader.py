@@ -94,7 +94,7 @@ def plain(value):
 
 
 _RDF_LITERAL = re.compile(r'(.*)\^\^(?:xsd:)?(\w+)')
-_RECORD = re.compile(r'[A-Za-z_]\w*\((.*)\)', re.S)
+_RECORD = re.compile(r'[A-Za-z_]\w*\((.*)\)', re.DOTALL)
 _RECORD_FIELD = re.compile(r"(\w+)=(<[^>]*>|'[^']*'|\"[^\"]*\"|[^,]+)")
 
 
@@ -133,7 +133,7 @@ def _repr_record(text: str):
     m = _RECORD.fullmatch(text)
     if not m:
         return None
-    fields = dict((k, _scalar(v)) for k, v in _RECORD_FIELD.findall(m.group(1)))
+    fields = {k: _scalar(v) for k, v in _RECORD_FIELD.findall(m.group(1))}
     if not fields or 'value' not in fields:
         return None
     if set(fields) <= {'value', 'level'}:

@@ -6,8 +6,10 @@ Cache key:      md5 of the JSON string (fast, deterministic per document)
 """
 
 from __future__ import annotations
+
 import hashlib
 import os
+
 import numpy as np
 import requests
 

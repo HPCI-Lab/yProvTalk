@@ -18,21 +18,26 @@ POST /ask body
 """
 
 from __future__ import annotations
+
+import hashlib
+import json
 import os
-from flask import Flask, request, jsonify
-from flask_cors import CORS
+import traceback
+
 from dotenv import load_dotenv
+from flask import Flask, jsonify, request
+from flask_cors import CORS
+
+from .chunker import chunk_document
+from .embedder import EMBED_MODEL, embed_chunks
+from .loader import ProvDocument
+from .rag import LLM_MODEL
+from .rag import ask as rag_ask
+from .retriever import precompute_bm25
 
 load_dotenv()
 
-from .rag import ask as rag_ask, LLM_MODEL
-from .embedder import EMBED_MODEL, embed_chunks
-from .chunker import chunk_document
-from .loader import ProvDocument
-from .retriever import precompute_bm25
-import hashlib, json
-
-PORT = int(os.environ.get("YPROVTALK_PORT", 8002))
+PORT = int(os.environ.get("YPROVTALK_PORT", "8002"))
 
 app = Flask(__name__)
 CORS(app, origins="*")  # allow yprov-explorer-v3 frontend
@@ -58,13 +63,12 @@ def ask_endpoint():
         return jsonify({"error": "missing 'question' field"}), 400
 
     top_k   = int(body.get("top_k", 6))
-    history = body.get("history") or []   # [{role, content}, ...]
+    history = body.get("history") or []
 
     try:
         result = rag_ask(prov_json, question, top_k=top_k, history=history)
         return jsonify(result)
-    except Exception as exc:
-        import traceback
+    except Exception as exc:  # noqa: BLE001
         traceback.print_exc()
         return jsonify({"error": str(exc)}), 500
 
@@ -97,8 +101,7 @@ def preload_endpoint():
             "chunks":   len(_cache[doc_hash]["chunks"]),
             "doc_hash": doc_hash,
         })
-    except Exception as exc:
-        import traceback
+    except Exception as exc:  # noqa: BLE001
         traceback.print_exc()
         return jsonify({"error": str(exc)}), 500
 

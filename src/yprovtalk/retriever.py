@@ -7,6 +7,7 @@ where alpha = 0.35 (favouring semantic similarity slightly more).
 """
 
 from __future__ import annotations
+
 import numpy as np
 from rank_bm25 import BM25Okapi
 
@@ -42,7 +43,7 @@ def retrieve(
     embeddings: np.ndarray,
     query_vec: np.ndarray,
     top_k: int = 5,
-    bm25: "BM25Okapi | None" = None,
+    bm25: BM25Okapi | None = None,
 ) -> list[dict]:
     """
     Return the top-k most relevant chunks for *question*.
