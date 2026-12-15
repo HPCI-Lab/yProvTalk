@@ -55,10 +55,11 @@ def _fmt_attrs(attrs: dict, indent: str = "  ", max_attrs: int = 0) -> str:
             # skip internal prov relation-role keys stored in edge attrs
             continue
         else:
+            local = k.split(":", 1)[-1]  # strip namespace prefix (ex:accuracy -> accuracy)
             v_str = str(v)
             if len(v_str) > 120:
                 v_str = v_str[:117] + "..."
-            lines.append(f"{indent}{k} = {v_str}")
+            lines.append(f"{indent}{local} = {v_str}")
     if _truncated:
         lines.append(f"{indent}... ({len(attrs) - max_attrs} more attributes)")
     return "\n".join(lines)

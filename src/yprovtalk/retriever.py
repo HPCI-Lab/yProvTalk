@@ -17,7 +17,7 @@ ALPHA = float(__import__("os").environ.get("RETRIEVER_ALPHA", "0.35"))
 def _tokenise(text: str) -> list[str]:
     """Simple whitespace+punctuation tokeniser."""
     import re
-    return re.split(r"[^a-zA-Z0-9_:\-]+", text.lower())
+    return re.split(r"[^a-zA-Z0-9_\-]+", text.lower())
 
 
 def _cosine(query_vec: np.ndarray, matrix: np.ndarray) -> np.ndarray:
