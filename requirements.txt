@@ -1,0 +1,6 @@
+flask>=3.0.0
+flask-cors>=4.0.0
+numpy>=1.26
+rank-bm25>=0.2.2
+requests>=2.31
+python-dotenv>=1.0.0

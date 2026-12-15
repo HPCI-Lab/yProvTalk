@@ -1,0 +1,48 @@
+name: Quality_Assessment_yProvTalk
+
+on:
+  push:
+    branches:
+      - '**'
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e .
+          pip install pytest ruff
+
+      - name: Lint with ruff
+        run: ruff check src/
+
+      - name: Run unit tests
+        run: python -m pytest tests/ -v
+
+      - name: Define pytest step for SQAaaS
+        uses: eosc-synergy/sqaaas-step-action@v1
+        with:
+          name: pytest-yprovtalk
+          tool: commands
+          commands: >
+            pip install -e . &&
+            python -m pytest tests/ -v
+          container: python:3.11-slim
+
+      - name: SQAaaS quality assessment
+        uses: eosc-synergy/sqaaas-assessment-action@v2
+        with:
+          qc_uni_steps: pytest-yprovtalk
+          repo: https://github.com/HPCI-Lab/yProvTalk.git
+          branch: main

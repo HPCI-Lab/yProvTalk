@@ -1,0 +1,28 @@
+# Environment — never commit secrets
+.env
+.env.local
+
+# Python build artefacts
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.egg-info/
+dist/
+build/
+
+# Embedding cache files produced at runtime
+*.npz
+
+# Paper folder — has author placeholders; push separately after filling in
+paper/
+
+# Archives
+*.zip
+*.tar.gz
+
+# IDE / OS noise
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
