@@ -30,21 +30,3 @@ jobs:
       - name: Run unit tests
         run: python -m pytest tests/ -v
 
-      - name: Define pytest step for SQAaaS
-        uses: eosc-synergy/sqaaas-step-action@v1
-        continue-on-error: true
-        with:
-          name: pytest-yprovtalk
-          tool: commands
-          commands: >
-            pip install -e . &&
-            python -m pytest tests/ -v
-          container: python:3.11-slim
-
-      - name: SQAaaS quality assessment
-        uses: eosc-synergy/sqaaas-assessment-action@v2
-        continue-on-error: true
-        with:
-          qc_uni_steps: pytest-yprovtalk
-          repo: https://github.com/HPCI-Lab/yProvTalk.git
-          branch: main
